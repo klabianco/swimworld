@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Earthskip</title>
+<script>
+/* Santa Monica World is now Earthskip, at earthskip.com. Players' saves and logins live in this
+   browser's storage for klabianco.github.io, which earthskip.com can't read. The game at
+   earthskip.com sends a player here once (when it has nothing saved yet); this page hands the
+   save back in the link's #fragment, which never goes to any server. */
+(function(){
+  var to = '/', was = '', data = '';
+  try { to = decodeURIComponent(location.hash.slice(1)) || '/'; } catch(e){}
+  if (to.charAt(0) !== '/') to = '/';
+  var i = to.indexOf('#'); if (i >= 0){ was = to.slice(i); to = to.slice(0, i); }
+  try {
+    var L = localStorage, o = {}, n = 0, MAX = 1500000;
+    ['swimworlds.v2', 'swimworlds.v1', 'swimworld.auth', 'swimworld.pearls', 'smw.seen'].forEach(function(k){
+      var v = L.getItem(k); if (v != null){ o[k] = v; n++; } });
+    if (n){
+      var j = JSON.stringify(o);
+      if (j.length > MAX){ delete o['swimworlds.v1']; delete o['swimworld.pearls']; j = JSON.stringify(o); }
+      if (j.length > MAX){ delete o['swimworlds.v2']; j = JSON.stringify(o); }   // logged-in players' saves are in the cloud anyway
+      data = btoa(unescape(encodeURIComponent(j))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+  } catch(e){}
+  location.replace('https://earthskip.com' + to + '#moved=' + data + (was ? '&was=' + encodeURIComponent(was) : ''));
+})();
+</script>
+<body style="font:18px system-ui,sans-serif;text-align:center;padding:40px 16px;background:#f7fbff;color:#082b45">
+<p>Moving your player to <a href="https://earthskip.com/">Earthskip</a>…</p>
+</body>
+</html>
